@@ -85,3 +85,12 @@ services:
       - ${DATA_ROOT}:/data
     ports:
       - 6767:6767
+
+  recyclarr:
+    image: ghcr.io/recyclarr/recyclarr:latest
+    container_name: recyclarr
+    <<: *common
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ${APPDATA_ROOT}/recyclarr:/config

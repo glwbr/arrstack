@@ -1,0 +1,17 @@
+radarr:
+  hd-bluray-web:
+    delete_old_custom_formats: true
+    replace_existing_custom_formats: true
+    base_url: !secret radarr_url
+    api_key: !secret radarr_apikey
+
+    include:
+      - template: radarr-quality-definition-movie
+      - template: radarr-quality-profile-hd-bluray-web
+      - template: radarr-custom-formats-hd-bluray-web
+
+    custom_formats:
+      - trash_ids:
+          - b6832f586342ef70d9c128d40c07b872 # Bad Dual Groups
+        assign_scores_to:
+          - name: HD Bluray + WEB
