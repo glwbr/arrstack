@@ -1,0 +1,87 @@
+x-common: &common
+  restart: unless-stopped
+  env_file:
+    - .env
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    network_mode: host
+    user: "${PUID}:${PGID}"
+    group_add:
+      - "44"
+      - "991"
+    <<: *common
+    devices:
+      - /dev/dri:/dev/dri
+      - /dev/rga:/dev/rga
+      - /dev/dma_heap:/dev/dma_heap
+      - /dev/mpp_service:/dev/mpp_service
+    volumes:
+      - ${APPDATA_ROOT}/jellyfin/config:/config
+      - ${APPDATA_ROOT}/jellyfin/cache:/cache
+      - ${DATA_ROOT}:/data:ro
+    environment:
+      JELLYFIN_PublishedServerUrl: ${JELLYFIN_PUBLISHED_SERVER_URL}
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    <<: *common
+    volumes:
+      - ${APPDATA_ROOT}/radarr:/config
+      - ${DATA_ROOT}:/data
+    environment:
+      TZ: ${TZ}
+    ports:
+      - 7878:7878
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    <<: *common
+    volumes:
+      - ${APPDATA_ROOT}/prowlarr:/config
+    environment:
+      TZ: ${TZ}
+    ports:
+      - 9696:9696
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    <<: *common
+    environment:
+      WEBUI_PORT: 8080
+      TZ: ${TZ}
+    volumes:
+      - ${APPDATA_ROOT}/qbittorrent:/config
+      - ${DATA_ROOT}/downloads:/data/downloads
+    ports:
+      - 8080:8080
+      - 6881:6881
+      - 6881:6881/udp
+
+  jellyseerr:
+    image: fallenbagel/jellyseerr:latest
+    container_name: jellyseerr
+    <<: *common
+    volumes:
+      - ${APPDATA_ROOT}/jellyseerr:/app/config
+    environment:
+      TZ: ${TZ}
+    ports:
+      - 5055:5055
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    <<: *common
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ${APPDATA_ROOT}/bazarr:/config
+      - ${DATA_ROOT}:/data
+    ports:
+      - 6767:6767
